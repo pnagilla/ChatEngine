@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatEngine Logo Preview - Chat Bubble + Gear</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      color: #1a202c;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #718096;
+      margin-bottom: 40px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .logo-card {
+      background: #f7fafc;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      border: 2px solid #e2e8f0;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .logo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo-card h3 {
+      margin-top: 15px;
+      margin-bottom: 5px;
+      color: #2d3748;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .logo-card p {
+      margin: 0;
+      color: #a0aec0;
+      font-size: 12px;
+    }
+
+    .dark-bg {
+      background: #1a202c;
+    }
+
+    .dark-bg h3 {
+      color: white;
+    }
+
+    .dark-bg p {
+      color: #cbd5e0;
+    }
+
+    @keyframes ping-slow {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.5;
+      }
+      50% {
+        transform: scale(1.3);
+        opacity: 0;
+      }
+    }
+
+    .animate-ping-slow {
+      animation: ping-slow 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .color-palette {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+      padding: 20px;
+      background: #f7fafc;
+      border-radius: 8px;
+    }
+
+    .color-swatch {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+    }
+
+    .color-box {
+      height: 60px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 2px solid white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .color-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    .color-hex {
+      font-size: 10px;
+      color: #a0aec0;
+      font-family: monospace;
+    }
+
+    .description {
+      background: #edf2f7;
+      border-left: 4px solid #4299e1;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 4px;
+    }
+
+    .description h3 {
+      margin-top: 0;
+      color: #2d3748;
+    }
+
+    .description ul {
+      margin: 10px 0;
+      padding-left: 20px;
+      color: #4a5568;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ChatEngine Logo - New Design</h1>
+    <p>Chat bubble with gear icon - symbolizing "Chat + Engine" technology</p>
+
+    <div class="description">
+      <h3>🎨 Design Concept</h3>
+      <ul>
+        <li><strong>Chat Bubble:</strong> Teal-blue gradient rounded rectangle with three dots</li>
+        <li><strong>Gear Icon:</strong> Orange-red gradient in top-right corner</li>
+        <li><strong>Symbolism:</strong> Communication (chat) + Technology (engine/gear)</li>
+        <li><strong>Animation:</strong> Subtle pulse on the gear to show active processing</li>
+      </ul>
+    </div>
+
+    <div class="grid">
+      <!-- 24px -->
+      <div class="logo-card">
+        <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#14B8A6" />
+              <stop offset="100%" stop-color="#0EA5E9" />
+            </linearGradient>
+            <linearGradient id="gear1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#EF4444" />
+            </linearGradient>
+          </defs>
+          <rect x="15" y="20" width="55" height="45" rx="12" fill="url(#bg1)"/>
+          <path d="M 28 65 L 22 75 L 35 65 Z" fill="url(#bg1)"/>
+          <circle cx="32" cy="42" r="3" fill="white" opacity="0.9"/>
+          <circle cx="42" cy="42" r="3" fill="white" opacity="0.9"/>
+          <circle cx="52" cy="42" r="3" fill="white" opacity="0.9"/>
+          <circle cx="68" cy="28" r="14" fill="white"/>
+          <circle cx="68" cy="28" r="10" fill="url(#gear1)"/>
+          <circle cx="68" cy="28" r="4" fill="white"/>
+        </svg>
+        <h3>24px</h3>
+        <p>Small size</p>
+      </div>
+
+      <!-- 40px (Default) -->
+      <div class="logo-card">
+        <svg width="40" height="40" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#14B8A6" />
+              <stop offset="100%" stop-color="#0EA5E9" />
+            </linearGradient>
+            <linearGradient id="gear2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#EF4444" />
+            </linearGradient>
+            <filter id="shadow2">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.3"/>
+            </filter>
+          </defs>
+          <rect x="15" y="20" width="55" height="45" rx="12" fill="url(#bg2)" filter="url(#shadow2)"/>
+          <path d="M 28 65 L 22 75 L 35 65 Z" fill="url(#bg2)"/>
+          <circle cx="32" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="42" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="52" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="68" cy="28" r="16" fill="white" opacity="0.95" filter="url(#shadow2)"/>
+          <g transform="translate(68, 28)">
+            <path d="M 0,-12 L 3,-10 L 3,-6 L 0,-8 L -3,-6 L -3,-10 Z
+                     M 8,0 L 10,3 L 6,3 L 8,0 L 6,-3 L 10,-3 Z
+                     M 0,12 L 3,10 L 3,6 L 0,8 L -3,6 L -3,10 Z
+                     M -8,0 L -10,3 L -6,3 L -8,0 L -6,-3 L -10,-3 Z
+                     M 6,-6 L 9,-7 L 7,-4 L 6,-6 L 4,-7 L 7,-9 Z
+                     M 6,6 L 9,7 L 7,4 L 6,6 L 4,7 L 7,9 Z
+                     M -6,-6 L -9,-7 L -7,-4 L -6,-6 L -4,-7 L -7,-9 Z
+                     M -6,6 L -9,7 L -7,4 L -6,6 L -4,7 L -7,9 Z" fill="url(#gear2)"/>
+            <circle cx="0" cy="0" r="8" fill="url(#gear2)"/>
+            <circle cx="0" cy="0" r="4" fill="white"/>
+            <circle cx="0" cy="0" r="1.5" fill="url(#gear2)"/>
+          </g>
+        </svg>
+        <h3>40px (Default)</h3>
+        <p>Sidebar size</p>
+      </div>
+
+      <!-- 64px -->
+      <div class="logo-card">
+        <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#14B8A6" />
+              <stop offset="100%" stop-color="#0EA5E9" />
+            </linearGradient>
+            <linearGradient id="gear3" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#EF4444" />
+            </linearGradient>
+            <filter id="shadow3">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.3"/>
+            </filter>
+          </defs>
+          <rect x="15" y="20" width="55" height="45" rx="12" fill="url(#bg3)" filter="url(#shadow3)"/>
+          <path d="M 28 65 L 22 75 L 35 65 Z" fill="url(#bg3)"/>
+          <circle cx="32" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="42" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="52" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="68" cy="28" r="16" fill="white" opacity="0.95" filter="url(#shadow3)"/>
+          <g transform="translate(68, 28)">
+            <path d="M 0,-12 L 3,-10 L 3,-6 L 0,-8 L -3,-6 L -3,-10 Z
+                     M 8,0 L 10,3 L 6,3 L 8,0 L 6,-3 L 10,-3 Z
+                     M 0,12 L 3,10 L 3,6 L 0,8 L -3,6 L -3,10 Z
+                     M -8,0 L -10,3 L -6,3 L -8,0 L -6,-3 L -10,-3 Z
+                     M 6,-6 L 9,-7 L 7,-4 L 6,-6 L 4,-7 L 7,-9 Z
+                     M 6,6 L 9,7 L 7,4 L 6,6 L 4,7 L 7,9 Z
+                     M -6,-6 L -9,-7 L -7,-4 L -6,-6 L -4,-7 L -7,-9 Z
+                     M -6,6 L -9,7 L -7,4 L -6,6 L -4,7 L -7,9 Z" fill="url(#gear3)"/>
+            <circle cx="0" cy="0" r="8" fill="url(#gear3)"/>
+            <circle cx="0" cy="0" r="4" fill="white"/>
+            <circle cx="0" cy="0" r="1.5" fill="url(#gear3)"/>
+          </g>
+          <circle cx="68" cy="28" r="12" stroke="#F59E0B" stroke-width="1" fill="none" opacity="0.3" class="animate-ping-slow"/>
+        </svg>
+        <h3>64px</h3>
+        <p>Login page size (with animation)</p>
+      </div>
+
+      <!-- 80px -->
+      <div class="logo-card">
+        <svg width="80" height="80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg4" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#14B8A6" />
+              <stop offset="100%" stop-color="#0EA5E9" />
+            </linearGradient>
+            <linearGradient id="gear4" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#EF4444" />
+            </linearGradient>
+            <filter id="shadow4">
+              <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.3"/>
+            </filter>
+          </defs>
+          <rect x="15" y="20" width="55" height="45" rx="12" fill="url(#bg4)" filter="url(#shadow4)"/>
+          <path d="M 28 65 L 22 75 L 35 65 Z" fill="url(#bg4)"/>
+          <circle cx="32" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="42" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="52" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="68" cy="28" r="16" fill="white" opacity="0.95" filter="url(#shadow4)"/>
+          <g transform="translate(68, 28)">
+            <path d="M 0,-12 L 3,-10 L 3,-6 L 0,-8 L -3,-6 L -3,-10 Z
+                     M 8,0 L 10,3 L 6,3 L 8,0 L 6,-3 L 10,-3 Z
+                     M 0,12 L 3,10 L 3,6 L 0,8 L -3,6 L -3,10 Z
+                     M -8,0 L -10,3 L -6,3 L -8,0 L -6,-3 L -10,-3 Z
+                     M 6,-6 L 9,-7 L 7,-4 L 6,-6 L 4,-7 L 7,-9 Z
+                     M 6,6 L 9,7 L 7,4 L 6,6 L 4,7 L 7,9 Z
+                     M -6,-6 L -9,-7 L -7,-4 L -6,-6 L -4,-7 L -7,-9 Z
+                     M -6,6 L -9,7 L -7,4 L -6,6 L -4,7 L -7,9 Z" fill="url(#gear4)"/>
+            <circle cx="0" cy="0" r="8" fill="url(#gear4)"/>
+            <circle cx="0" cy="0" r="4" fill="white"/>
+            <circle cx="0" cy="0" r="1.5" fill="url(#gear4)"/>
+          </g>
+          <circle cx="68" cy="28" r="12" stroke="#F59E0B" stroke-width="1" fill="none" opacity="0.3" class="animate-ping-slow"/>
+        </svg>
+        <h3>80px</h3>
+        <p>Large hero</p>
+      </div>
+
+      <!-- Dark background 40px -->
+      <div class="logo-card dark-bg">
+        <svg width="40" height="40" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg5" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#14B8A6" />
+              <stop offset="100%" stop-color="#0EA5E9" />
+            </linearGradient>
+            <linearGradient id="gear5" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#EF4444" />
+            </linearGradient>
+          </defs>
+          <rect x="15" y="20" width="55" height="45" rx="12" fill="url(#bg5)"/>
+          <path d="M 28 65 L 22 75 L 35 65 Z" fill="url(#bg5)"/>
+          <circle cx="32" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="42" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="52" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="68" cy="28" r="16" fill="white" opacity="0.95"/>
+          <g transform="translate(68, 28)">
+            <path d="M 0,-12 L 3,-10 L 3,-6 L 0,-8 L -3,-6 L -3,-10 Z
+                     M 8,0 L 10,3 L 6,3 L 8,0 L 6,-3 L 10,-3 Z
+                     M 0,12 L 3,10 L 3,6 L 0,8 L -3,6 L -3,10 Z
+                     M -8,0 L -10,3 L -6,3 L -8,0 L -6,-3 L -10,-3 Z
+                     M 6,-6 L 9,-7 L 7,-4 L 6,-6 L 4,-7 L 7,-9 Z
+                     M 6,6 L 9,7 L 7,4 L 6,6 L 4,7 L 7,9 Z
+                     M -6,-6 L -9,-7 L -7,-4 L -6,-6 L -4,-7 L -7,-9 Z
+                     M -6,6 L -9,7 L -7,4 L -6,6 L -4,7 L -7,9 Z" fill="url(#gear5)"/>
+            <circle cx="0" cy="0" r="8" fill="url(#gear5)"/>
+            <circle cx="0" cy="0" r="4" fill="white"/>
+            <circle cx="0" cy="0" r="1.5" fill="url(#gear5)"/>
+          </g>
+        </svg>
+        <h3>On Dark</h3>
+        <p>Dark mode preview</p>
+      </div>
+
+      <!-- Dark background 64px -->
+      <div class="logo-card dark-bg">
+        <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg6" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#14B8A6" />
+              <stop offset="100%" stop-color="#0EA5E9" />
+            </linearGradient>
+            <linearGradient id="gear6" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#EF4444" />
+            </linearGradient>
+          </defs>
+          <rect x="15" y="20" width="55" height="45" rx="12" fill="url(#bg6)"/>
+          <path d="M 28 65 L 22 75 L 35 65 Z" fill="url(#bg6)"/>
+          <circle cx="32" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="42" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="52" cy="42" r="3.5" fill="white" opacity="0.9"/>
+          <circle cx="68" cy="28" r="16" fill="white" opacity="0.95"/>
+          <g transform="translate(68, 28)">
+            <path d="M 0,-12 L 3,-10 L 3,-6 L 0,-8 L -3,-6 L -3,-10 Z
+                     M 8,0 L 10,3 L 6,3 L 8,0 L 6,-3 L 10,-3 Z
+                     M 0,12 L 3,10 L 3,6 L 0,8 L -3,6 L -3,10 Z
+                     M -8,0 L -10,3 L -6,3 L -8,0 L -6,-3 L -10,-3 Z
+                     M 6,-6 L 9,-7 L 7,-4 L 6,-6 L 4,-7 L 7,-9 Z
+                     M 6,6 L 9,7 L 7,4 L 6,6 L 4,7 L 7,9 Z
+                     M -6,-6 L -9,-7 L -7,-4 L -6,-6 L -4,-7 L -7,-9 Z
+                     M -6,6 L -9,7 L -7,4 L -6,6 L -4,7 L -7,9 Z" fill="url(#gear6)"/>
+            <circle cx="0" cy="0" r="8" fill="url(#gear6)"/>
+            <circle cx="0" cy="0" r="4" fill="white"/>
+            <circle cx="0" cy="0" r="1.5" fill="url(#gear6)"/>
+          </g>
+        </svg>
+        <h3>Large Dark</h3>
+        <p>Dark mode large</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top: 40px; color: #1a202c;">Color Palette</h2>
+    <div class="color-palette">
+      <div class="color-swatch">
+        <div class="color-box" style="background: #14B8A6;"></div>
+        <div class="color-name">Teal Start</div>
+        <div class="color-hex">#14B8A6</div>
+      </div>
+      <div class="color-swatch">
+        <div class="color-box" style="background: #0EA5E9;"></div>
+        <div class="color-name">Blue End</div>
+        <div class="color-hex">#0EA5E9</div>
+      </div>
+      <div class="color-swatch">
+        <div class="color-box" style="background: linear-gradient(135deg, #14B8A6, #0EA5E9);"></div>
+        <div class="color-name">Bubble Gradient</div>
+        <div class="color-hex">Teal → Blue</div>
+      </div>
+      <div class="color-swatch">
+        <div class="color-box" style="background: #F59E0B;"></div>
+        <div class="color-name">Orange Start</div>
+        <div class="color-hex">#F59E0B</div>
+      </div>
+      <div class="color-swatch">
+        <div class="color-box" style="background: #EF4444;"></div>
+        <div class="color-name">Red End</div>
+        <div class="color-hex">#EF4444</div>
+      </div>
+      <div class="color-swatch">
+        <div class="color-box" style="background: linear-gradient(135deg, #F59E0B, #EF4444);"></div>
+        <div class="color-name">Gear Gradient</div>
+        <div class="color-hex">Orange → Red</div>
+      </div>
+    </div>
+
+    <div class="description" style="margin-top: 40px;">
+      <h3>✨ Key Features</h3>
+      <ul>
+        <li><strong>Larger Size:</strong> Default increased from 32px to 40px for better visibility</li>
+        <li><strong>Chat Bubble:</strong> Rounded rectangle with three dots representing conversation</li>
+        <li><strong>Gear Icon:</strong> Positioned in top-right corner symbolizing the "engine"</li>
+        <li><strong>Dual Gradients:</strong> Teal-blue for chat (communication), orange-red for gear (energy/power)</li>
+        <li><strong>Subtle Animation:</strong> Gentle pulse on the gear showing active technology</li>
+        <li><strong>Drop Shadows:</strong> Added depth and professional polish</li>
+        <li><strong>Recognizable:</strong> Clear, distinct elements visible even at small sizes</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

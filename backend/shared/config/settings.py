@@ -1,0 +1,100 @@
+"""
+Application settings and configuration management.
+"""
+from typing import Optional, List
+from pydantic_settings import BaseSettings
+from functools import lru_cache
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables."""
+
+    # Application
+    APP_NAME: str = "Chat Engine"
+    APP_VERSION: str = "1.0.0"
+    DEBUG: bool = False
+    ENVIRONMENT: str = "development"
+
+    # API
+    API_V1_PREFIX: str = "/api/v1"
+    BACKEND_CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:5173"]
+
+    # Security
+    SECRET_KEY: str = "your-secret-key-change-in-production"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+
+    # Database
+    DATABASE_URL: str = "postgresql+asyncpg://chatengine:chatengine@localhost:5432/chatengine"
+    POSTGRES_HOST: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USER: str = "chatengine"
+    POSTGRES_PASSWORD: str = "chatengine"
+    POSTGRES_DB: str = "chatengine"
+
+    # Redis
+    REDIS_URL: str = "redis://localhost:6379/0"
+    REDIS_HOST: str = "localhost"
+    REDIS_PORT: int = 6379
+    REDIS_DB: int = 0
+    REDIS_PASSWORD: Optional[str] = None
+
+    # Object Storage (MinIO/S3)
+    S3_ENDPOINT: str = "http://localhost:9000"
+    S3_ACCESS_KEY: str = "minioadmin"
+    S3_SECRET_KEY: str = "minioadmin"
+    S3_BUCKET_NAME: str = "chatengine-files"
+    S3_REGION: str = "us-east-1"
+    USE_S3: bool = False
+
+    # Rate Limiting
+    RATE_LIMIT_PER_MINUTE: int = 100
+    RATE_LIMIT_BURST: int = 20
+
+    # File Upload
+    MAX_UPLOAD_SIZE: int = 52428800  # 50MB
+    ALLOWED_FILE_TYPES: List[str] = [
+        "image/png", "image/jpeg", "image/gif", "image/webp",
+        "application/pdf", "text/plain", "text/markdown",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/msword"
+    ]
+
+    # Model Configuration
+    DEFAULT_MODEL: str = "llama3.3-70b"
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    VLLM_BASE_URL: str = "http://localhost:8000"
+
+    # Cloud AI Configuration
+    USE_CLOUD_AI: bool = False
+    CLOUD_AI_PROVIDER: str = "mock"  # Options: mock, groq, openai, anthropic
+    GROQ_API_KEY: Optional[str] = None
+    OPENAI_API_KEY: Optional[str] = None
+    ANTHROPIC_API_KEY: Optional[str] = None
+
+    # Model mappings for cloud providers
+    GROQ_DEFAULT_MODEL: str = "llama-3.3-70b-versatile"
+    OPENAI_DEFAULT_MODEL: str = "gpt-4o-mini"
+    ANTHROPIC_DEFAULT_MODEL: str = "claude-3-5-sonnet-20241022"
+
+    # WebSocket
+    WS_HEARTBEAT_INTERVAL: int = 30
+    WS_MESSAGE_QUEUE_SIZE: int = 100
+
+    # Logging
+    LOG_LEVEL: str = "INFO"
+    LOG_FORMAT: str = "json"
+
+    class Config:
+        env_file = ".env"
+        case_sensitive = True
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    """Get cached settings instance."""
+    return Settings()
+
+
+settings = get_settings()

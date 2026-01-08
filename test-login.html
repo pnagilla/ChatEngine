@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Login</title>
+</head>
+<body>
+    <h1>Test Login</h1>
+    <button onclick="testDemoLogin()">Test Demo Login</button>
+    <button onclick="testGuestMode()">Test Guest Mode</button>
+    <div id="result"></div>
+
+    <script>
+        async function testDemoLogin() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing demo login...';
+
+            try {
+                // Test login
+                const loginResponse = await fetch('http://localhost:8000/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'demo@example.com',
+                        password: 'demopassword'
+                    })
+                });
+
+                if (!loginResponse.ok) {
+                    throw new Error(`Login failed: ${loginResponse.status}`);
+                }
+
+                const tokens = await loginResponse.json();
+                resultDiv.innerHTML += '<br>✅ Login successful!';
+                resultDiv.innerHTML += '<br>Access Token: ' + tokens.access_token.substring(0, 50) + '...';
+
+                // Test getting profile
+                const profileResponse = await fetch('http://localhost:8000/api/v1/user/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${tokens.access_token}`
+                    }
+                });
+
+                if (!profileResponse.ok) {
+                    throw new Error(`Profile fetch failed: ${profileResponse.status}`);
+                }
+
+                const profile = await profileResponse.json();
+                resultDiv.innerHTML += '<br>✅ Profile fetched!';
+                resultDiv.innerHTML += '<br>User: ' + JSON.stringify(profile, null, 2);
+
+            } catch (error) {
+                resultDiv.innerHTML += '<br>❌ Error: ' + error.message;
+                console.error(error);
+            }
+        }
+
+        async function testGuestMode() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing guest mode...';
+
+            try {
+                // Test model recommendation
+                const modelResponse = await fetch('http://localhost:8000/api/v1/models/recommend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: 'Hello, how are you?',
+                        conversation_history: []
+                    })
+                });
+
+                if (!modelResponse.ok) {
+                    throw new Error(`Model recommendation failed: ${modelResponse.status}`);
+                }
+
+                const modelData = await modelResponse.json();
+                resultDiv.innerHTML += '<br>✅ Model recommendation successful!';
+                resultDiv.innerHTML += '<br>Recommended model: ' + modelData.recommended_model;
+
+                // Test inference
+                const inferenceResponse = await fetch('http://localhost:8000/api/v1/inference/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: modelData.recommended_model || 'llama3.3-70b',
+                        prompt: 'Say hello',
+                        stream: false
+                    })
+                });
+
+                if (!inferenceResponse.ok) {
+                    const errorText = await inferenceResponse.text();
+                    throw new Error(`Inference failed: ${inferenceResponse.status} - ${errorText}`);
+                }
+
+                const inferenceData = await inferenceResponse.json();
+                resultDiv.innerHTML += '<br>✅ Inference successful!';
+                resultDiv.innerHTML += '<br>Response: ' + (inferenceData.response || inferenceData.content || JSON.stringify(inferenceData));
+
+            } catch (error) {
+                resultDiv.innerHTML += '<br>❌ Error: ' + error.message;
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
