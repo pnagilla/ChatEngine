@@ -1,0 +1,87 @@
+# Render Blueprint for ChatEngine
+# This file defines all services for easy deployment
+
+services:
+  # WebSocket Service
+  - type: web
+    name: chatengine-websocket
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: uvicorn backend.services.websocket_service.main:app --host 0.0.0.0 --port $PORT
+    region: oregon
+    plan: free
+    envVars:
+      - key: PORT
+        value: 8005
+      - key: DATABASE_URL
+        sync: false  # You'll add this manually
+      - key: PYTHONPATH
+        value: /app
+      - key: USE_CLOUD_AI
+        value: true
+      - key: CLOUD_AI_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false  # Add your Groq API key manually
+      - key: GROQ_DEFAULT_MODEL
+        value: llama-3.3-70b-versatile
+
+  # API Gateway
+  - type: web
+    name: chatengine-api-gateway
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: uvicorn backend.services.api_gateway.main:app --host 0.0.0.0 --port $PORT
+    region: oregon
+    plan: free
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: DATABASE_URL
+        sync: false
+      - key: PYTHONPATH
+        value: /app
+      - key: ALLOWED_ORIGINS
+        value: https://your-vercel-app.vercel.app
+
+  # User Service
+  - type: web
+    name: chatengine-user-service
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: uvicorn backend.services.user_service.main:app --host 0.0.0.0 --port $PORT
+    region: oregon
+    plan: free
+    envVars:
+      - key: PORT
+        value: 8001
+      - key: DATABASE_URL
+        sync: false
+      - key: PYTHONPATH
+        value: /app
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 1440
+
+  # Conversation Service
+  - type: web
+    name: chatengine-conversation-service
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: uvicorn backend.services.conversation_service.main:app --host 0.0.0.0 --port $PORT
+    region: oregon
+    plan: free
+    envVars:
+      - key: PORT
+        value: 8002
+      - key: DATABASE_URL
+        sync: false
+      - key: PYTHONPATH
+        value: /app
