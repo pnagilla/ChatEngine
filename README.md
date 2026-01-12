@@ -61,9 +61,17 @@ cd ChatEngine
 
 2. **Set up environment variables**
 ```bash
-cp .env.example .env
-# Edit .env and add your configuration
+cp .env.template .env
+# Edit .env and add your actual API keys
+# ⚠️ NEVER commit .env to Git! It contains secrets.
+# See SECURITY.md for more information
 ```
+
+**Get your Groq API key** (free):
+- Visit https://console.groq.com/keys
+- Sign up for a free account
+- Create a new API key
+- Add it to your `.env` file
 
 3. **Start all services**
 ```bash
