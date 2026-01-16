@@ -112,15 +112,38 @@ I've implemented **per-user rate limiting** to protect your Groq API quota:
 
 ---
 
-### Scenario 4: Multiple Users
-**10 users each send 5 messages at the same time**
+### Scenario 4: Multiple Users (REAL BOTTLENECK)
+**10 users each send 10 messages per minute**
 
-✅ **Result:**
-- Total messages: 50 (all within individual limits)
-- Total Groq calls: 600 (50 × 12)
-- Groq limit: 30/minute... ⚠️ **WAIT, THIS EXCEEDS THE LIMIT!**
+❌ **Result:**
+- Each user: 10 messages (within their 10/min limit) ✅
+- Total messages: 10 users × 10 = 100 messages/minute
+- Total Groq calls: 100 × 12 = **1,200 API calls/minute**
+- Groq's limit: **30 API calls/minute**
+- **Exceeds by:** 40x (4,000% over limit!)
 
-**Important Note:** User-level rate limiting protects against **individual abuse**, but if you have many simultaneous active users, you may still hit Groq's overall 30 req/min limit.
+**What Actually Happens:**
+
+1. **First few messages succeed:**
+   - First 2-3 user messages processed (uses ~24-36 Groq calls)
+   - These users get responses ✅
+
+2. **Remaining messages fail:**
+   - Next ~97 messages hit Groq's rate limit
+   - Groq returns HTTP 429 (Too Many Requests)
+   - Users see error: "AI service temporarily unavailable"
+
+3. **Next minute:**
+   - Groq limit resets
+   - Another 2-3 messages succeed
+   - Cycle repeats
+
+**User Experience:**
+- Random users get responses (whoever requests first)
+- Most users get errors and must retry
+- Terrible experience with 10 concurrent active users
+
+**Important Note:** User-level rate limiting protects against **individual abuse**, but with Groq's 30 req/min limit and ChatEngine's 12 calls/message, you can only support **~2.5 messages/minute across ALL users combined**.
 
 ---
 
@@ -151,9 +174,96 @@ Go to [Groq Console](https://console.groq.com/usage):
 
 ---
 
+## ⚠️ CRITICAL: Realistic Capacity on Free Tier
+
+### Current System Reality:
+
+**With 12 Groq calls per message, your maximum capacity is:**
+
+```
+Groq free limit: 30 API calls/minute
+ChatEngine usage: 12 calls per message
+
+30 ÷ 12 = 2.5 messages per minute (ALL USERS COMBINED)
+```
+
+**This means:**
+- ✅ **1-2 users:** Fine (can send 1-2 messages/min each)
+- ⚠️ **3-5 users:** Occasional errors during simultaneous usage
+- ❌ **10+ users:** Most requests will fail with 429 errors
+
+### Daily Limit:
+
+```
+Groq free limit: 14,400 API calls/day
+ChatEngine usage: 12 calls per message
+
+14,400 ÷ 12 = 1,200 messages per day (ALL USERS COMBINED)
+```
+
+**This means:**
+- If you have 10 users, each can only send ~120 messages/day total
+- If you have 100 users, each can only send ~12 messages/day total
+
+---
+
+## Solutions to Increase Capacity
+
+### OPTION 1: Reduce API Calls Per Message (RECOMMENDED)
+
+Instead of querying all 6 models + self-scoring, optimize the system:
+
+#### Solution 1A: Single Best Model (12x capacity increase)
+```python
+# Query only 1 model (no self-scoring needed)
+# 1 call per message instead of 12
+
+New capacity: 30 messages/minute, 14,400 messages/day
+```
+
+**Best for:** Personal use, demos, low-traffic apps
+
+#### Solution 1B: Smart Model Selection (6x capacity increase)
+```python
+# Analyze prompt → pick best model → get self-score
+# 2 calls per message instead of 12
+
+New capacity: 15 messages/minute, 7,200 messages/day
+```
+
+**Best for:** Small teams (5-10 users)
+
+#### Solution 1C: Query 3 Models (4x capacity increase)
+```python
+# Query 3 most relevant models + self-scoring
+# 6 calls per message instead of 12
+
+New capacity: 5 messages/minute, 2,400 messages/day
+```
+
+**Best for:** Medium traffic, showcase multi-model comparison
+
+---
+
+### OPTION 2: Upgrade to Groq Paid Tier
+
+Groq offers significantly higher limits on paid plans.
+
+**Check pricing:** [https://console.groq.com/settings/billing](https://console.groq.com/settings/billing)
+
+**Estimated paid limits (based on typical cloud AI providers):**
+- 500-1,000 requests/minute
+- 100,000+ requests/day
+
+**Cost estimate with current system:**
+- 1,000 user messages/day × 12 calls = 12,000 API calls
+- ~$1-2/day = ~$30-60/month
+
+---
+
 ## Recommendations Based on Traffic
 
-### If You Stay on Free Tier:
+### If You Stay on Free Tier (CURRENT SYSTEM):
 
 **Option 1: Reduce API calls per message**
 - Instead of querying all 6 models, query only 3
@@ -323,10 +433,12 @@ Only upgrade to paid Groq if:
 |------|-------|
 | **Groq Free Limit** | 30 req/min, 14,400 req/day |
 | **ChatEngine Usage** | 12 calls per message |
-| **Max Messages (Groq limit)** | 2.5/min, 1,200/day (all users combined) |
-| **Auth User Limit** | 10/min, 100/day |
-| **Guest User Limit** | 5/min, 100/day |
-| **Cost if Upgraded** | ~$34/month for 1,000 msg/day |
+| **⚠️ REAL Capacity (Free)** | **2.5 msg/min, 1,200 msg/day (ALL users combined)** |
+| **Realistic Users Supported** | **1-2 concurrent users max** |
+| **Per-User Limit (Auth)** | 10/min, 100/day (prevents individual abuse) |
+| **Per-User Limit (Guest)** | 5/min, 100/day (prevents individual abuse) |
+| **To Support 10+ Users** | Must reduce to 1-2 API calls/msg OR upgrade |
+| **Cost if Upgraded** | ~$30-60/month for 1,000 msg/day |
 
 ---
 
