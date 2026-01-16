@@ -19,6 +19,7 @@ from backend.shared.schemas.user import (
 from backend.shared.schemas.conversation import ConversationCreate
 from backend.shared.schemas.model import ModelRecommendationRequest
 from backend.shared.schemas.search import SearchRequest
+from backend.shared.middleware.security import SecurityHeadersMiddleware, RateLimitMiddleware
 
 # Initialize logger
 logger = get_logger(__name__)
@@ -35,13 +36,21 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
-# Add CORS middleware
+# Add security middleware (IMPORTANT: Order matters!)
+# 1. Security headers first
+app.add_middleware(SecurityHeadersMiddleware)
+
+# 2. Rate limiting
+app.add_middleware(RateLimitMiddleware, requests_per_minute=60)
+
+# 3. CORS (after security headers)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],  # Specific methods only
     allow_headers=["*"],
+    max_age=3600,  # Cache preflight for 1 hour
 )
 
 # Service URLs (in production, use service discovery)

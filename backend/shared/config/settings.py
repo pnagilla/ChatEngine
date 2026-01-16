@@ -3,7 +3,9 @@ Application settings and configuration management.
 """
 from typing import Optional, List
 from pydantic_settings import BaseSettings
+from pydantic import validator
 from functools import lru_cache
+import json
 
 
 class Settings(BaseSettings):
@@ -24,6 +26,27 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+
+    @validator('BACKEND_CORS_ORIGINS', pre=True)
+    def parse_cors_origins(cls, v):
+        """Parse CORS origins from string or list"""
+        if isinstance(v, str):
+            try:
+                # Try JSON parse first
+                return json.loads(v)
+            except json.JSONDecodeError:
+                # Fallback to comma-separated
+                return [origin.strip() for origin in v.split(',') if origin.strip()]
+        return v
+
+    @validator('SECRET_KEY')
+    def validate_secret_key(cls, v, values):
+        """Ensure secret key is changed in production"""
+        if values.get('ENVIRONMENT') == 'production' and v == "your-secret-key-change-in-production":
+            raise ValueError("SECRET_KEY must be changed in production!")
+        if len(v) < 32:
+            raise ValueError("SECRET_KEY must be at least 32 characters!")
+        return v
 
     # Database
     DATABASE_URL: str = "postgresql+asyncpg://chatengine:chatengine@localhost:5432/chatengine"
