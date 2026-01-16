@@ -17,6 +17,7 @@ from backend.shared.utils.mock_ai import mock_ai
 from backend.shared.utils.cloud_ai import cloud_ai
 from backend.shared.database import get_db, Message, MessageRole, Conversation
 from backend.shared.database.base import AsyncSessionLocal
+from backend.shared.middleware.user_rate_limit import user_rate_limiter
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -645,6 +646,37 @@ async def websocket_chat(websocket: WebSocket, token: Optional[str] = None):
                     formatted_messages = []
 
                     message_id = str(uuid.uuid4())
+
+                    # Determine user_id for rate limiting
+                    # For authenticated users, use their actual user_id
+                    # For guests, use connection_id as unique identifier
+                    rate_limit_user_id = user_id if user_id else f"guest_{connection_id}"
+                    is_guest_user = user_id is None
+
+                    # Check rate limit BEFORE processing
+                    allowed, rate_limit_message = user_rate_limiter.check_rate_limit(
+                        rate_limit_user_id,
+                        is_guest=is_guest_user
+                    )
+
+                    if not allowed:
+                        # Send rate limit error to user
+                        await manager.send_message(connection_id, {
+                            "type": "error",
+                            "error": "rate_limit_exceeded",
+                            "message": rate_limit_message,
+                            "remaining": user_rate_limiter.get_remaining(
+                                rate_limit_user_id,
+                                is_guest=is_guest_user
+                            )
+                        })
+                        logger.warning(
+                            "rate_limit_exceeded",
+                            user_id=rate_limit_user_id,
+                            is_guest=is_guest_user,
+                            message=rate_limit_message
+                        )
+                        continue  # Skip processing this message
 
                     # First, check if conversation exists in database
                     async with AsyncSessionLocal() as db:

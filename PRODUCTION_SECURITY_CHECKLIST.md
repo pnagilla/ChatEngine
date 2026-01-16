@@ -90,16 +90,20 @@ VITE_WS_URL=wss://chatengine-websocket.onrender.com
 
 ### ✅ Already Implemented:
 
-1. **Rate Limiting**: 60 requests/minute per IP
-2. **Security Headers**: XSS, clickjacking, MIME sniffing protection
-3. **CORS Whitelist**: Only your domain allowed
-4. **Password Hashing**: bcrypt with salt
-5. **JWT Tokens**: Secure token-based auth
-6. **Input Validation**: Pydantic validators
-7. **SQL Injection Protection**: SQLAlchemy ORM
-8. **Error Handling**: No info leakage
-9. **HTTPS**: Automatic on Vercel/Render
-10. **Secure Logging**: No secrets in logs
+1. **IP-Based Rate Limiting**: 60 requests/minute per IP
+2. **User-Level Rate Limiting**: Protects Groq API quota
+   - Authenticated users: 10 messages/minute, 100/day
+   - Guest users: 5 messages/minute, 100/day
+   - Prevents individual users from exhausting API quota
+3. **Security Headers**: XSS, clickjacking, MIME sniffing protection
+4. **CORS Whitelist**: Only your domain allowed
+5. **Password Hashing**: bcrypt with salt
+6. **JWT Tokens**: Secure token-based auth
+7. **Input Validation**: Pydantic validators
+8. **SQL Injection Protection**: SQLAlchemy ORM
+9. **Error Handling**: No info leakage
+10. **HTTPS**: Automatic on Vercel/Render
+11. **Secure Logging**: No secrets in logs
 
 ---
 
@@ -165,6 +169,60 @@ curl -X POST https://your-api.onrender.com/api/v1/auth/login \
 
 ---
 
+## 🛡️ Groq API Protection (User-Level Rate Limiting)
+
+### Why This Matters:
+
+**Groq API is FREE but has limits:**
+- 30 requests/minute per API key
+- 14,400 requests/day per API key
+
+**ChatEngine's multi-model system uses:**
+- 6 model queries per user message
+- 6 self-scoring queries per user message
+- **Total: 12 API calls per message**
+
+**Without user limits:**
+- 30 requests ÷ 12 = Only 2.5 messages/minute for ALL users combined!
+- A single user could exhaust your entire quota
+
+**With user-level limits:**
+- Authenticated users: 10 messages/minute = 120 Groq calls/min (if all users hit max)
+- Guest users: 5 messages/minute = 60 Groq calls/min
+- Daily limit: 100 messages/user/day = 1,200 Groq calls/user/day
+
+### How It Works:
+
+1. **Tracks each user separately** (by user_id for authenticated, connection_id for guests)
+2. **Checks limits before processing** any chat message
+3. **Returns helpful error** with exact wait time
+4. **Resets automatically** (minute counter resets every 60 seconds)
+
+### User Experience:
+
+When limit exceeded, user sees:
+```
+"Rate limit exceeded. Please wait 45 seconds."
+```
+
+Or for daily limit:
+```
+"Daily limit reached. Resets in 8 hours."
+```
+
+### Adjusting Limits:
+
+Edit `backend/shared/middleware/user_rate_limit.py`:
+```python
+user_rate_limiter = UserRateLimiter(
+    messages_per_minute_authenticated=10,  # Change this
+    messages_per_minute_guest=5,           # Change this
+    messages_per_day=100                   # Change this
+)
+```
+
+---
+
 ## 🚨 What to Monitor
 
 ### Set Up Alerts For:
@@ -172,17 +230,22 @@ curl -X POST https://your-api.onrender.com/api/v1/auth/login \
 1. **Failed Login Attempts**
    - >10 failed logins from same IP in 5 minutes
 
-2. **Rate Limit Violations**
-   - Track IPs hitting rate limits
+2. **IP Rate Limit Violations**
+   - Track IPs hitting the 60 req/min limit
 
-3. **500 Errors**
+3. **User Rate Limit Violations**
+   - Track users hitting message limits
+   - May indicate bots or abuse
+
+4. **500 Errors**
    - Any internal server errors
 
-4. **Groq API Usage**
+5. **Groq API Usage**
    - Monitor daily request count
-   - Set alert at 80% of quota
+   - Set alert at 80% of quota (11,520 requests/day)
+   - Track API errors (401 = key issue, 429 = quota exceeded)
 
-5. **Database Connections**
+6. **Database Connections**
    - Alert if connection pool maxed out
 
 ---
