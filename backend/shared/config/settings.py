@@ -31,17 +31,27 @@ class Settings(BaseSettings):
     def parse_cors_origins(cls, v):
         """Parse CORS origins from string or list"""
         if isinstance(v, str):
-            # Remove any whitespace
-            v = v.strip()
+            # Remove any whitespace and hidden characters
+            v = v.strip().replace('\n', '').replace('\r', '').replace('\t', '')
 
             # If it starts with [ it's JSON array format
             if v.startswith('['):
                 try:
                     return json.loads(v)
                 except json.JSONDecodeError as e:
-                    print(f"JSON parse error: {e}")
-                    print(f"Received value: {repr(v)}")
-                    raise
+                    # JSON parsing failed, try to extract URL manually
+                    print(f"JSON parse failed, attempting manual extraction")
+                    print(f"Error: {e}")
+                    print(f"Value: {repr(v)}")
+                    # Try to extract URL between quotes
+                    import re
+                    urls = re.findall(r'https?://[^"\]]+', v)
+                    if urls:
+                        print(f"Extracted URLs: {urls}")
+                        return urls
+                    # If extraction fails, fall back to plain URL
+                    cleaned = v.strip('[]"\'')
+                    return [cleaned] if cleaned else ["http://localhost:3000"]
 
             # Otherwise treat as comma-separated or single URL
             if ',' in v:
