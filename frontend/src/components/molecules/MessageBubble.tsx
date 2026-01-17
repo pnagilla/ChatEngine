@@ -165,7 +165,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 
           {showAlternatives && (
             <div className="mt-3 space-y-3">
-              {modelSelectionInfo.alternatives.map((alt, index) => (
+              {modelSelectionInfo.alternatives.map((alt) => (
                 <div
                   key={alt.model}
                   className="border border-gray-200 dark:border-gray-700 rounded-lg p-3 bg-gray-50 dark:bg-gray-800/50"
