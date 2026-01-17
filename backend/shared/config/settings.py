@@ -31,12 +31,25 @@ class Settings(BaseSettings):
     def parse_cors_origins(cls, v):
         """Parse CORS origins from string or list"""
         if isinstance(v, str):
-            try:
-                # Try JSON parse first
-                return json.loads(v)
-            except json.JSONDecodeError:
-                # Fallback to comma-separated
+            # Remove any whitespace
+            v = v.strip()
+
+            # If it starts with [ it's JSON array format
+            if v.startswith('['):
+                try:
+                    return json.loads(v)
+                except json.JSONDecodeError as e:
+                    print(f"JSON parse error: {e}")
+                    print(f"Received value: {repr(v)}")
+                    raise
+
+            # Otherwise treat as comma-separated or single URL
+            if ',' in v:
                 return [origin.strip() for origin in v.split(',') if origin.strip()]
+            else:
+                # Single URL - wrap in list
+                return [v]
+
         return v
 
     @validator('SECRET_KEY')
