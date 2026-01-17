@@ -44,7 +44,7 @@ services:
       - key: PYTHONPATH
         value: /app
       - key: ALLOWED_ORIGINS
-        value: https://your-vercel-app.vercel.app
+        value: https://chat-engine-git-main-pranaya-reddys-projects.vercel.app
 
   # User Service
   - type: web
