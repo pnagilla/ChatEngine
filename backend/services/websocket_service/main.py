@@ -195,6 +195,125 @@ Provide ONLY a JSON response in this exact format (no markdown, no code blocks):
         return {"score": 5, "reason": "Scoring error"}
 
 
+async def stream_single_model(
+    user_prompt: str,
+    messages: list,
+    connection_id: str,
+    conversation_id: str,
+    model: str,
+    is_guest: bool = False
+):
+    """
+    Stream response from a single specified model.
+
+    Args:
+        user_prompt: The user's prompt/question
+        messages: Full conversation history
+        connection_id: WebSocket connection ID
+        conversation_id: Conversation UUID
+        model: The specific model to use
+        is_guest: Whether this is a guest conversation
+    """
+    logger.info(
+        "stream_single_model_start",
+        model=model,
+        is_guest=is_guest,
+        conversation_id=conversation_id
+    )
+
+    use_cloud_ai = settings.USE_CLOUD_AI
+    provider = settings.CLOUD_AI_PROVIDER
+
+    # Send model info to frontend
+    await manager.send_message(connection_id, {
+        "type": "model_selected",
+        "model": model,
+        "model_name": AVAILABLE_MODELS.get(model, {}).get("name", model)
+    })
+
+    full_response = ""
+    token_count = 0
+
+    try:
+        if use_cloud_ai and provider != "mock":
+            formatted_messages = [
+                {"role": msg["role"], "content": msg["content"]}
+                for msg in messages
+            ]
+
+            # Stream response from the specified model
+            async for chunk in cloud_ai.generate_streaming_response(
+                messages=formatted_messages,
+                model=model,
+                provider=provider
+            ):
+                if "message" in chunk:
+                    content = chunk["message"].get("content", "")
+                    if content:
+                        full_response += content
+                        token_count += 1
+
+                        # Stream token to frontend
+                        await manager.send_message(connection_id, {
+                            "type": "token",
+                            "content": content,
+                            "model": model
+                        })
+
+                if chunk.get("done", False):
+                    break
+        else:
+            # Mock AI fallback
+            full_response = f"Mock response from {model} for: {user_prompt}"
+            await manager.send_message(connection_id, {
+                "type": "token",
+                "content": full_response,
+                "model": model
+            })
+
+        # Save assistant message to database (if not guest)
+        if not is_guest and full_response:
+            async with AsyncSessionLocal() as db:
+                assistant_msg = Message(
+                    conversation_id=uuid.UUID(conversation_id),
+                    role=MessageRole.ASSISTANT,
+                    content=full_response,
+                    model=model,
+                    tokens=token_count
+                )
+                db.add(assistant_msg)
+                await db.commit()
+
+        # Send completion message
+        await manager.send_message(connection_id, {
+            "type": "complete",
+            "model": model,
+            "tokens": token_count,
+            "conversation_id": conversation_id
+        })
+
+        logger.info(
+            "stream_single_model_complete",
+            model=model,
+            tokens=token_count,
+            conversation_id=conversation_id
+        )
+
+    except Exception as e:
+        logger.error(
+            "stream_single_model_error",
+            model=model,
+            error=str(e),
+            conversation_id=conversation_id
+        )
+        await manager.send_message(connection_id, {
+            "type": "error",
+            "error": "generation_failed",
+            "message": f"Failed to generate response: {str(e)}",
+            "model": model
+        })
+
+
 async def stream_all_models_with_selection(
     user_prompt: str,
     messages: list,
@@ -729,14 +848,29 @@ async def websocket_chat(websocket: WebSocket, token: Optional[str] = None):
                         "conversation_id": conversation_id
                     })
 
-                    # Query all 6 models with self-scoring
-                    await stream_all_models_with_selection(
-                        user_message,
-                        formatted_messages,
-                        connection_id,
-                        conversation_id,
-                        is_guest_conversation
-                    )
+                    # Check if user specified a model (manual mode) or use auto-selection
+                    if user_specified_model:
+                        # User selected a specific model - use it directly
+                        await stream_single_model(
+                            user_message,
+                            formatted_messages,
+                            connection_id,
+                            conversation_id,
+                            user_specified_model,
+                            is_guest_conversation
+                        )
+                    else:
+                        # Auto mode - use best default model for speed
+                        # Using llama-3.3-70b-versatile as default (best quality)
+                        default_model = settings.GROQ_DEFAULT_MODEL
+                        await stream_single_model(
+                            user_message,
+                            formatted_messages,
+                            connection_id,
+                            conversation_id,
+                            default_model,
+                            is_guest_conversation
+                        )
 
                 elif message.get("type") == "pong":
                     # Heartbeat response
