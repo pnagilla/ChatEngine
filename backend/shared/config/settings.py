@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     # API
     API_V1_PREFIX: str = "/api/v1"
     BACKEND_CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:5173"]
+    ALLOWED_ORIGINS: Optional[str] = None  # Alias for BACKEND_CORS_ORIGINS
 
     # Security
     SECRET_KEY: str = "your-secret-key-change-in-production"
@@ -28,8 +29,13 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     @validator('BACKEND_CORS_ORIGINS', pre=True)
-    def parse_cors_origins(cls, v):
+    def parse_cors_origins(cls, v, values):
         """Parse CORS origins from string or list"""
+        # If ALLOWED_ORIGINS is set, use it instead
+        allowed_origins = values.get('ALLOWED_ORIGINS')
+        if allowed_origins:
+            v = allowed_origins
+
         if isinstance(v, str):
             # Remove any whitespace and hidden characters
             v = v.strip().replace('\n', '').replace('\r', '').replace('\t', '')
