@@ -19,8 +19,8 @@ class Settings(BaseSettings):
 
     # API
     API_V1_PREFIX: str = "/api/v1"
+    ALLOWED_ORIGINS: Optional[str] = None  # Primary CORS origins env var
     BACKEND_CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:5173"]
-    ALLOWED_ORIGINS: Optional[str] = None  # Alias for BACKEND_CORS_ORIGINS
 
     # Security
     SECRET_KEY: str = "your-secret-key-change-in-production"
@@ -28,13 +28,16 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
-    @validator('BACKEND_CORS_ORIGINS', pre=True)
+    @validator('BACKEND_CORS_ORIGINS', pre=True, always=True)
     def parse_cors_origins(cls, v, values):
-        """Parse CORS origins from string or list"""
-        # If ALLOWED_ORIGINS is set, use it instead
-        allowed_origins = values.get('ALLOWED_ORIGINS')
-        if allowed_origins:
-            v = allowed_origins
+        """Parse CORS origins from ALLOWED_ORIGINS or BACKEND_CORS_ORIGINS"""
+        # Check if ALLOWED_ORIGINS is set in environment (takes priority)
+        import os
+        allowed_origins_env = os.getenv('ALLOWED_ORIGINS')
+
+        if allowed_origins_env:
+            print(f"Using ALLOWED_ORIGINS from environment: {allowed_origins_env}")
+            v = allowed_origins_env
 
         if isinstance(v, str):
             # Remove any whitespace and hidden characters
