@@ -36,22 +36,24 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
-# Add security middleware (IMPORTANT: Order matters!)
-# 1. Security headers first
-app.add_middleware(SecurityHeadersMiddleware)
+# Add middleware (IMPORTANT: Order matters! They execute in REVERSE order)
+# Last middleware added = First to process the request
 
-# 2. Rate limiting
-app.add_middleware(RateLimitMiddleware, requests_per_minute=60)
-
-# 3. CORS (after security headers)
+# 1. CORS - Must be last (first to execute) to handle preflight requests
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE"],  # Specific methods only
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],  # Include OPTIONS for preflight
     allow_headers=["*"],
     max_age=3600,  # Cache preflight for 1 hour
 )
+
+# 2. Rate limiting
+app.add_middleware(RateLimitMiddleware, requests_per_minute=60)
+
+# 3. Security headers - First added (last to execute)
+app.add_middleware(SecurityHeadersMiddleware)
 
 # Service URLs (in production, use service discovery)
 SERVICES = {
