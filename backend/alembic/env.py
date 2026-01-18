@@ -17,6 +17,8 @@ if config.config_file_name is not None:
 
 # FORCE the URL from environment if it exists, otherwise use settings
 database_url = os.getenv("DATABASE_URL", settings.DATABASE_URL)
+# Remove query parameters for asyncpg compatibility
+database_url = database_url.split('?')[0]
 config.set_main_option("sqlalchemy.url", database_url)
 
 target_metadata = Base.metadata
@@ -28,10 +30,16 @@ def do_run_migrations(connection: Connection) -> None:
 
 async def run_async_migrations() -> None:
     # Use the URL we just forced into the config
+    # Add SSL config for production
+    connect_args = {}
+    if os.getenv("ENVIRONMENT") == "production":
+        connect_args["ssl"] = "require"
+
     connectable = async_engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=connect_args,
     )
 
     async with connectable.connect() as connection:
