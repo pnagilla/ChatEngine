@@ -9,12 +9,16 @@ from typing import AsyncGenerator
 from backend.shared.config.settings import settings
 
 # Create async engine
+# Remove any SSL parameters from the URL and pass them via connect_args
+database_url = settings.DATABASE_URL.split('?')[0]  # Remove query parameters
+
 engine = create_async_engine(
-    settings.DATABASE_URL,
+    database_url,
     echo=settings.DEBUG,
     future=True,
     pool_pre_ping=True,
     poolclass=NullPool if settings.ENVIRONMENT == "test" else None,
+    connect_args={"ssl": "require"} if settings.ENVIRONMENT == "production" else {},
 )
 
 # Create async session factory
