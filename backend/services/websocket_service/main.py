@@ -278,8 +278,8 @@ async def stream_single_model(
                     conversation_id=uuid.UUID(conversation_id),
                     role=MessageRole.ASSISTANT,
                     content=full_response,
-                    model=model,
-                    tokens=token_count
+                    model_used=model,
+                    context_data={"tokens": token_count}
                 )
                 db.add(assistant_msg)
                 await db.commit()
