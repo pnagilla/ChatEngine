@@ -140,6 +140,19 @@ export const ChatInterface: React.FC = () => {
         setIsStreaming(false);
         clearStreamingMessage();
         streamingMessageRef.current = '';
+
+        // Show user-friendly error messages
+        const { error, message: errorMessage } = message;
+        if (error === 'rate_limit_exceeded') {
+          const { default: toast } = await import('react-hot-toast');
+          toast.error('Rate limit exceeded. Please wait a moment before sending another message.', {
+            duration: 5000,
+            icon: '⏱️',
+          });
+        } else if (errorMessage) {
+          const { default: toast } = await import('react-hot-toast');
+          toast.error(errorMessage, { duration: 4000 });
+        }
       }
     });
 

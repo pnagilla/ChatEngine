@@ -32,25 +32,6 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleDemoLogin = async () => {
-    setIsLoggingIn(true);
-    try {
-      await apiClient.login({
-        email: 'demo@example.com',
-        password: 'demopassword',
-      });
-      const profile = await apiClient.getUserProfile();
-      setUser(profile);
-      toast.success('Successfully logged in!');
-      navigate('/chat', { replace: true });
-    } catch (error: any) {
-      console.error('Login failed:', error);
-      const errorMessage = error?.response?.data?.detail || 'Login failed. Please try again.';
-      toast.error(errorMessage);
-    } finally {
-      setIsLoggingIn(false);
-    }
-  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
@@ -125,20 +106,14 @@ export const Login: React.FC = () => {
           </form>
 
           <div className="mt-4">
-            <button
-              onClick={handleDemoLogin}
-              disabled={isLoggingIn}
-              className="w-full px-4 py-2 bg-gray-600 hover:bg-gray-700
-                       text-white rounded-lg transition-colors disabled:bg-gray-400
-                       disabled:cursor-not-allowed font-medium"
+            <Link
+              to="/guest"
+              className="block w-full px-4 py-2 bg-gray-600 hover:bg-gray-700
+                       text-white rounded-lg transition-colors font-medium text-center"
             >
-              Demo Login
-            </button>
+              Continue as Guest
+            </Link>
           </div>
-
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-3 text-center">
-            Demo credentials: demo@example.com / demopassword
-          </p>
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600 dark:text-gray-400">
