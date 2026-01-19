@@ -24,6 +24,41 @@ from sqlalchemy import select
 # Initialize logger
 logger = get_logger(__name__)
 
+
+def clean_ai_response(text: str) -> str:
+    """
+    Clean AI response by removing internal reasoning tags and unwanted content.
+
+    Some models output thinking process in tags like <think>...</think>
+    This function strips those and returns only the user-facing content.
+    """
+    if not text:
+        return text
+
+    # Remove <think>...</think> blocks (including multiline)
+    text = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL | re.IGNORECASE)
+
+    # Remove <thinking>...</thinking> blocks
+    text = re.sub(r'<thinking>.*?</thinking>', '', text, flags=re.DOTALL | re.IGNORECASE)
+
+    # Remove other common reasoning tags
+    text = re.sub(r'<reasoning>.*?</reasoning>', '', text, flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r'<scratchpad>.*?</scratchpad>', '', text, flags=re.DOTALL | re.IGNORECASE)
+
+    # Extract content from <output>...</output> if present
+    output_match = re.search(r'<output>(.*?)</output>', text, flags=re.DOTALL | re.IGNORECASE)
+    if output_match:
+        text = output_match.group(1)
+
+    # Remove any remaining XML-like reasoning tags
+    text = re.sub(r'</?(?:think|thinking|reasoning|scratchpad|output)[^>]*>', '', text, flags=re.IGNORECASE)
+
+    # Clean up excessive whitespace
+    text = re.sub(r'\n\s*\n\s*\n', '\n\n', text)  # Max 2 newlines
+    text = text.strip()
+
+    return text
+
 # Create FastAPI app
 app = FastAPI(
     title="WebSocket Service",
@@ -271,14 +306,17 @@ async def stream_single_model(
                 "model": model
             })
 
+        # Clean the response (remove thinking tags, etc.)
+        cleaned_response = clean_ai_response(full_response)
+
         # Save assistant message to database (if not guest)
         message_id = None
-        if not is_guest and full_response:
+        if not is_guest and cleaned_response:
             async with AsyncSessionLocal() as db:
                 assistant_msg = Message(
                     conversation_id=uuid.UUID(conversation_id),
                     role=MessageRole.ASSISTANT,
-                    content=full_response,
+                    content=cleaned_response,
                     model_used=model,
                     context_data={"tokens": token_count}
                 )
@@ -391,14 +429,17 @@ async def stream_all_models_with_selection(
                     if chunk.get("done", False):
                         break
 
-                # Step 2: Get self-score
-                if full_response:
-                    score_data = await get_self_score(model, user_prompt, full_response, provider)
+                # Clean the response before scoring
+                cleaned_response = clean_ai_response(full_response)
+
+                # Step 2: Get self-score (use cleaned response)
+                if cleaned_response:
+                    score_data = await get_self_score(model, user_prompt, cleaned_response, provider)
                 else:
                     score_data = {"score": 0, "reason": "Empty response"}
 
                 responses[model] = {
-                    'content': full_response,
+                    'content': cleaned_response,  # Store cleaned version
                     'token_count': token_count,
                     'model': model,
                     'score': score_data['score'],
