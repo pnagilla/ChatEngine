@@ -272,6 +272,7 @@ async def stream_single_model(
             })
 
         # Save assistant message to database (if not guest)
+        message_id = None
         if not is_guest and full_response:
             async with AsyncSessionLocal() as db:
                 assistant_msg = Message(
@@ -283,11 +284,14 @@ async def stream_single_model(
                 )
                 db.add(assistant_msg)
                 await db.commit()
+                await db.refresh(assistant_msg)
+                message_id = str(assistant_msg.id)
 
         # Send completion message (frontend expects type: "token" with done: true)
         await manager.send_message(connection_id, {
             "type": "token",
             "content": "",
+            "message_id": message_id or str(uuid.uuid4()),  # Generate ID for guest mode
             "model": model,
             "model_used": model,
             "done": True,
@@ -877,15 +881,12 @@ async def websocket_chat(websocket: WebSocket, token: Optional[str] = None):
                             is_guest_conversation
                         )
                     else:
-                        # Auto mode - use best default model for speed
-                        # Using llama-3.3-70b-versatile as default (best quality)
-                        default_model = settings.GROQ_DEFAULT_MODEL
-                        await stream_single_model(
+                        # Auto mode - evaluate all models and select best
+                        await stream_all_models_with_selection(
                             user_message,
                             formatted_messages,
                             connection_id,
                             conversation_id,
-                            default_model,
                             is_guest_conversation
                         )
 
