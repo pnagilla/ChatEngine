@@ -711,13 +711,27 @@ async def websocket_chat(websocket: WebSocket, token: Optional[str] = None):
     # Generate connection ID
     connection_id = str(uuid.uuid4())
 
+    # Extract user_id from token if provided
+    user_id = None
+    if token:
+        try:
+            payload = decode_token(token)
+            user_id = payload.get("sub")
+        except Exception as e:
+            logger.warning("token_decode_failed", error=str(e))
+            # Continue without authentication (guest mode)
+
     # Accept connection
     await manager.connect(websocket, connection_id)
 
     # Store connection metadata in Redis
+    connection_metadata = {
+        "connected_at": datetime.utcnow().isoformat(),
+        "user_id": user_id if user_id else "guest"
+    }
     await redis_client.set(
         f"ws_connection:{connection_id}",
-        json.dumps({"connected_at": datetime.utcnow().isoformat()}),
+        json.dumps(connection_metadata),
         expire=3600
     )
 
