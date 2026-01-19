@@ -284,11 +284,14 @@ async def stream_single_model(
                 db.add(assistant_msg)
                 await db.commit()
 
-        # Send completion message
+        # Send completion message (frontend expects type: "token" with done: true)
         await manager.send_message(connection_id, {
-            "type": "complete",
+            "type": "token",
+            "content": "",
             "model": model,
-            "tokens": token_count,
+            "model_used": model,
+            "done": True,
+            "total_tokens": token_count,
             "conversation_id": conversation_id
         })
 
