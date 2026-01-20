@@ -35,9 +35,17 @@ class Settings(BaseSettings):
         import os
         allowed_origins_env = os.getenv('ALLOWED_ORIGINS')
 
+        # DEBUG: Print all environment variables related to CORS
+        print(f"DEBUG: Checking CORS configuration...")
+        print(f"DEBUG: ALLOWED_ORIGINS env var: {allowed_origins_env}")
+        print(f"DEBUG: BACKEND_CORS_ORIGINS value: {v}")
+        print(f"DEBUG: Type of v: {type(v)}")
+
         if allowed_origins_env:
             print(f"Using ALLOWED_ORIGINS from environment: {allowed_origins_env}")
             v = allowed_origins_env
+        else:
+            print(f"WARNING: ALLOWED_ORIGINS not found in environment! Using default value.")
 
         if isinstance(v, str):
             # Remove any whitespace and hidden characters
@@ -64,11 +72,16 @@ class Settings(BaseSettings):
 
             # Otherwise treat as comma-separated or single URL
             if ',' in v:
-                return [origin.strip() for origin in v.split(',') if origin.strip()]
+                result = [origin.strip() for origin in v.split(',') if origin.strip()]
+                print(f"DEBUG: Parsed comma-separated origins: {result}")
+                return result
             else:
                 # Single URL - wrap in list
-                return [v]
+                result = [v]
+                print(f"DEBUG: Single origin wrapped in list: {result}")
+                return result
 
+        print(f"DEBUG: Final CORS origins: {v}")
         return v
 
     @validator('SECRET_KEY')
