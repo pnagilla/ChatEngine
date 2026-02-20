@@ -27,6 +27,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
     if (message.trim() && !isStreaming) {
       // Pass selected model (only if not 'auto')
       const modelToUse = selectedModel === 'auto' ? undefined : selectedModel;
+      console.log('[MessageInput] Sending message with model:', { selectedModel, modelToUse });
       onSend(message.trim(), modelToUse);
       setMessage('');
       if (textareaRef.current) {

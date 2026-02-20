@@ -97,31 +97,8 @@ git push -u origin main
 
 ## Phase 3: Deploy Backend (Render) ⏱️ 25 minutes
 
-### Step 3.1: Prepare Environment Variables
 
-Open the deployment guide and copy these values:
 
-```bash
-# Database (from Neon/Vercel)
-DATABASE_URL=postgresql+asyncpg://user:pass@ep-xxx.neon.tech/verceldb?sslmode=require
-
-# JWT Secret (from PRODUCTION_SECURITY_CHECKLIST.md)
-SECRET_KEY=2362b002e7173c0499b0292090627358d594f8f222869a41a73ff8d3231c5008
-JWT_SECRET_KEY=2362b002e7173c0499b0292090627358d594f8f222869a41a73ff8d3231c5008
-JWT_ALGORITHM=HS256
-
-# CORS (use your Vercel URL from Step 2.2)
-ALLOWED_ORIGINS=https://chatengine-abc123.vercel.app
-BACKEND_CORS_ORIGINS=https://chatengine-abc123.vercel.app
-
-# Environment
-ENVIRONMENT=production
-
-# Groq API
-USE_CLOUD_AI=true
-CLOUD_AI_PROVIDER=groq
-GROQ_API_KEY=gsk_YOUR_API_KEY_HERE
-```
 
 ### Step 3.2: Deploy Using Render Blueprint
 

@@ -111,6 +111,7 @@ export class WebSocketClient {
       model,
       use_dual_models: useDualModels || false,
     };
+    console.log('[WebSocket] Sending chat message:', { model, useDualModels, messageKeys: Object.keys(message) });
     this.sendMessage(message);
   }
 

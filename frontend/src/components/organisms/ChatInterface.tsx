@@ -214,6 +214,7 @@ export const ChatInterface: React.FC = () => {
     // Send via WebSocket with selected model (same for both guest and authenticated)
     // If user manually selected a model, don't use dual models - just use that one model
     const shouldUseDualModels = userSelectedModel ? false : useDualModels;
+    console.log('[ChatInterface] Sending message:', { userSelectedModel, shouldUseDualModels, useDualModels });
     wsClient.sendChatMessage(currentConversation.id, content, userSelectedModel, shouldUseDualModels);
     setIsStreaming(true);
     setStreamingMessage('');
