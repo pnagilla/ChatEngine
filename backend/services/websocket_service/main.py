@@ -819,7 +819,8 @@ async def websocket_chat(websocket: WebSocket, token: Optional[str] = None):
                         "chat_message_received",
                         connection_id=connection_id,
                         conversation_id=conversation_id,
-                        evaluate_all_models=True
+                        user_specified_model=user_specified_model,
+                        will_use_single_model=bool(user_specified_model)
                     )
 
                     # Check if this is a guest conversation (guest conversations don't exist in DB)
