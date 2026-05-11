@@ -14,7 +14,7 @@ from backend.shared.config.settings import settings
 from backend.shared.utils import redis_client, get_logger, decode_token
 from backend.shared.schemas.user import (
     Token, UserCreate, UserLogin, UserUpdate, PasswordChange,
-    EmailChange, AdminUserUpdate
+    EmailChange, AdminUserUpdate, RefreshTokenRequest
 )
 from backend.shared.schemas.conversation import ConversationCreate
 from backend.shared.schemas.model import ModelRecommendationRequest
@@ -236,9 +236,9 @@ async def login(credentials: UserLogin):
 
 
 @app.post(f"{settings.API_V1_PREFIX}/auth/refresh")
-async def refresh_token(refresh_token: str):
+async def refresh_token(body: RefreshTokenRequest):
     """Refresh access token."""
-    return await proxy_request("user", "/refresh", "POST", {"refresh_token": refresh_token})
+    return await proxy_request("user", "/refresh", "POST", body.model_dump())
 
 
 @app.post(f"{settings.API_V1_PREFIX}/auth/logout")

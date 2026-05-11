@@ -8,6 +8,7 @@ import type {
   LoginCredentials,
   RegisterData,
 } from '../types';
+import { useAuthStore } from '../stores/authStore';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 
@@ -49,7 +50,7 @@ class APIClient {
             this.setTokens(tokens.access_token, tokens.refresh_token);
             return this.client(originalRequest);
           } catch (refreshError) {
-            this.clearTokens();
+            useAuthStore.getState().logout();
             window.location.href = '/login';
             return Promise.reject(refreshError);
           }

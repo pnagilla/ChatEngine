@@ -77,6 +77,11 @@ class UserResponse(UserBase):
     last_login_at: Optional[datetime] = None
 
 
+class RefreshTokenRequest(BaseModel):
+    """Schema for token refresh request."""
+    refresh_token: str
+
+
 class Token(BaseModel):
     """Schema for authentication token."""
     access_token: str

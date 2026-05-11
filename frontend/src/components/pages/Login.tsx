@@ -107,7 +107,7 @@ export const Login: React.FC = () => {
 
           <div className="mt-4">
             <Link
-              to="/guest"
+              to="/chat"
               className="block w-full px-4 py-2 bg-gray-600 hover:bg-gray-700
                        text-white rounded-lg transition-colors font-medium text-center"
             >

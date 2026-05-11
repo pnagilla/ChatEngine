@@ -13,7 +13,7 @@ from backend.shared.config.settings import settings
 from backend.shared.database import get_db, User, init_db, close_db
 from backend.shared.schemas.user import (
     UserCreate, UserLogin, UserResponse, UserUpdate,
-    Token, UserPreferences, PasswordChange, EmailChange,
+    Token, RefreshTokenRequest, UserPreferences, PasswordChange, EmailChange,
     AdminUserUpdate, UserListResponse
 )
 from backend.shared.utils import (
@@ -162,20 +162,20 @@ async def login(
 
 @app.post("/refresh", response_model=Token)
 async def refresh_token(
-    refresh_token: str,
+    body: RefreshTokenRequest,
     db: AsyncSession = Depends(get_db)
 ):
     """
     Refresh access token using refresh token.
 
     Args:
-        refresh_token: Refresh token
+        body: Request body containing the refresh token
         db: Database session
 
     Returns:
         Token: New access and refresh tokens
     """
-    payload = decode_token(refresh_token)
+    payload = decode_token(body.refresh_token)
     user_id = payload.get("sub")
 
     if not user_id:
