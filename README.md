@@ -354,4 +354,4 @@ npm run dev
 
 ---
 
-**Built by Prashanth Nagilla** | Full-Stack Developer
+**Built by Pranaya Nagilla** | Full-Stack Developer

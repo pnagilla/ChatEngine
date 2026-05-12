@@ -50,6 +50,7 @@ class APIClient {
             this.setTokens(tokens.access_token, tokens.refresh_token);
             return this.client(originalRequest);
           } catch (refreshError) {
+            this.clearTokens();
             useAuthStore.getState().logout();
             window.location.href = '/login';
             return Promise.reject(refreshError);
