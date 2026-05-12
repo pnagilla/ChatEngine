@@ -586,6 +586,24 @@ async def stream_all_models_with_selection(
                 model=best_model,
                 score=best_response['score']
             )
+    else:
+        # All models failed (empty content or zero score). Surface this to
+        # the client so the UI doesn't sit in the "thinking" state forever.
+        failure_reasons = {
+            model: data.get('reason', 'unknown')
+            for model, data in responses.items()
+        }
+        logger.error(
+            "all_models_failed",
+            conversation_id=conversation_id,
+            reasons=failure_reasons
+        )
+        await manager.send_message(connection_id, {
+            "type": "error",
+            "error": "all_models_failed",
+            "message": "All models failed to produce a response. Please try again or pick a specific model.",
+            "details": failure_reasons
+        })
 
 
 async def stream_inference(
@@ -949,6 +967,20 @@ async def websocket_chat(websocket: WebSocket, token: Optional[str] = None):
                     "error": "invalid_json",
                     "message": "Invalid JSON message"
                 })
+            except Exception as handler_error:
+                logger.error(
+                    "chat_handler_error",
+                    connection_id=connection_id,
+                    error=str(handler_error)
+                )
+                try:
+                    await manager.send_message(connection_id, {
+                        "type": "error",
+                        "error": "internal_error",
+                        "message": f"Server error while processing your message: {str(handler_error)}"
+                    })
+                except Exception:
+                    pass
 
     except WebSocketDisconnect:
         manager.disconnect(connection_id)
